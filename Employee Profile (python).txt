@@ -1,0 +1,183 @@
+#Create Employee Function:
+
+# This is to search an employee using their name
+
+def get_employee_details(employee_name, df):
+    """
+    Returns details of an given employee from the dataset.
+
+    Parameters:
+    employee_name (str): Name of the employee
+    df (DataFrame): Salaries dataframe
+
+    Returns:
+    DataFrame or message
+    """
+    
+    # Make search case-insensitive
+    result = df[df['EmployeeName'].str.lower() == employee_name.lower()]
+    
+    if result.empty:
+        return "Employee not found."
+    
+    return result
+
+# This is for case sensitivity handing
+
+def search_employee(employee_name, df):
+    result = df[df['EmployeeName'].str.contains(employee_name, case=False, na=False)]
+    
+    if result.empty:
+        return "Employee not found."
+    
+    return result
+
+
+# Data Processing with Dictionary:
+
+# DataFrame Rows into a Dictionary
+
+salary_dict = {}
+
+for _, row in df.iterrows():
+    salary_dict[row['EmployeeName']] = {
+        "BasePay": row['BasePay'],
+        "OvertimePay": row['OvertimePay'],
+        "OtherPay": row['OtherPay'],
+        "TotalPay": row['TotalPay']
+    }
+
+
+# Get Highest Paid Employee Using Dictionary
+
+highest_paid = max(salary_dict.items(), key=lambda x: x[1]['TotalPay'])
+
+print("Highest paid employee:")
+print(highest_paid)
+
+# Calculate Average Salary Using Dictionary
+total_salary = sum(emp["TotalPay"] for emp in salary_dict.values())
+average_salary = total_salary / len(salary_dict)
+
+print("Average Total Salary:", average_salary)
+
+# Employee Salary from Dictionary
+def get_salary_from_dict(name):
+    return salary_dict.get(name, "Employee not found")
+
+get_salary_from_dict("NATHANIEL FORD")
+
+
+
+
+#Error Handling:
+
+# Safe Dictionary Creation with Error Handling
+
+def build_salary_dictionary(df):
+    salary_dict = {}
+
+    try:
+        for _, row in df.iterrows():
+
+            name = row.get('EmployeeName')
+            total_pay = row.get('TotalPay')
+
+            # Skip invalid rows
+            if pd.isna(name) or pd.isna(total_pay):
+                continue
+
+            salary_dict[name] = {
+                "BasePay": float(row.get('BasePay', 0)),
+                "OvertimePay": float(row.get('OvertimePay', 0)),
+                "OtherPay": float(row.get('OtherPay', 0)),
+                "TotalPay": float(total_pay)
+            }
+
+        return salary_dict
+
+    except Exception as e:
+        print("Error building salary dictionary:", e)
+        return {}
+
+#  Safe Highest Paid Employee Function
+
+salary_dict = build_salary_dictionary(df)
+# Safe Employee Search Function
+def get_salary_from_dict(name, salary_dict):
+
+    try:
+        if not isinstance(name, str):
+            raise TypeError("Employee name must be a string")
+
+        if not salary_dict:
+            raise ValueError("Salary dictionary is empty")
+
+        return salary_dict.get(name, "Employee not found")
+
+    except Exception as e:
+        return f"Error: {e}"
+
+
+def average_salary(salary_dict):
+
+    try:
+        if not salary_dict:
+            raise ValueError("Salary dictionary is empty")
+
+        total = sum(
+            emp.get('TotalPay', 0)
+            for emp in salary_dict.values()
+        )
+
+        return total / len(salary_dict)
+
+    except ZeroDivisionError:
+        return "Cannot divide by zero"
+
+    except Exception as e:
+        return f"Error: {e}"
+
+
+
+
+# Export Employee Details
+import os
+import zipfile
+
+def export_employee_profile(name):
+    """
+    Exports employee details to a CSV file
+    and saves it inside a zipped folder called 'Employee Profile'.
+    """
+    try:
+        name = name.strip().upper()
+        
+        if name not in employee_dict:
+            return f"Employee '{name}' not found."
+        
+        # Create folder
+        folder_name = "Employee Profile"
+        os.makedirs(folder_name, exist_ok=True)
+        
+        # Convert employee data to DataFrame
+        employee_data = pd.DataFrame([employee_dict[name]])
+        
+        # Save CSV inside folder
+        csv_path = os.path.join(folder_name, f"{name}.csv")
+        employee_data.to_csv(csv_path, index=False)
+        
+        # Create zip file
+        zip_path = "Employee_Profile.zip"
+        with zipfile.ZipFile(zip_path, 'w') as zipf:
+            zipf.write(csv_path, arcname=f"{name}.csv")
+        
+        return f"Employee profile exported and zipped successfully as '{zip_path}'."
+    
+    except Exception as e:
+        return f"An error occurred: {e}"
+
+
+
+
+

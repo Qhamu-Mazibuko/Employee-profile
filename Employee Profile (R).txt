@@ -1,0 +1,16 @@
+# Create a new file called :
+unzip_employee.R
+
+
+# Paste this code on unzip_employee.R
+# Step 1: Unzip the file
+unzip("Employee_Profile.zip", exdir = "Unzipped_Profile")
+
+# Step 2: List files inside unzipped folder
+files <- list.files("Unzipped_Profile", full.names = TRUE)
+
+# Step 3: Read the CSV file
+employee_data <- read.csv(files[1])
+
+# Step 4: Display the data
+print(employee_data)
